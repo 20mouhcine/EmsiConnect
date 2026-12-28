@@ -2,6 +2,10 @@
 pipeline {
     agent any
 
+    options {
+        timestamps()
+    }
+
     stages {
         stage('Checkout') {
             steps {
@@ -10,18 +14,49 @@ pipeline {
             }
         }
 
-        stage('Verify project structure') {
+        stage('Check Docker') {
             steps {
-                sh 'ls -la'
-                sh 'ls -la backend'
-                sh 'ls -la frontend'
+                sh 'docker --version'
+                sh 'docker info'
             }
         }
 
-        stage('Pipeline success') {
+        stage('Build Backend Image') {
             steps {
-                echo 'EmsiConnect CI pipeline is working!'
+                sh '''
+                    docker build \
+                    -t emsiconnect-backend:${BUILD_NUMBER} \
+                    -t emsiconnect-backend:latest \
+                    ./backend
+                '''
             }
+        }
+
+        stage('Build Frontend Image') {
+            steps {
+                sh '''
+                    docker build \
+                    -t emsiconnect-frontend:${BUILD_NUMBER} \
+                    -t emsiconnect-frontend:latest \
+                    ./frontend
+                '''
+            }
+        }
+
+        stage('Verify Images') {
+            steps {
+                sh 'docker images emsiconnect-backend'
+                sh 'docker images emsiconnect-frontend'
+            }
+        }
+    }
+
+    post {
+        success {
+            echo 'EmsiConnect Docker images built successfully!'
+        }
+        failure {
+            echo 'Pipeline failed. Check the console output.'
         }
     }
 }
