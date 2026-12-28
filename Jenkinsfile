@@ -4,11 +4,13 @@ pipeline {
 
     options {
         timestamps()
+        skipDefaultCheckout(true)
     }
 
     stages {
         stage('Checkout') {
             steps {
+                deleteDir()
                 checkout scm
                 echo 'Source code retrieved successfully!'
             }
