@@ -4,7 +4,6 @@ import SideBar from "@/components/SideBar";
 import api from "@/lib/axios";
 import { MoreHorizontal } from "lucide-react";
 import { Link } from "react-router-dom";
-import { motion } from "framer-motion";
 import {
   AlertDialog,
   AlertDialogContent,
@@ -45,12 +44,9 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { useTheme } from "@/components/theme-provider";
 
 const GroupCard = memo(
-  ({ group, user, openDialog, handleDelete, availableUsers }) => {
-    const { theme } = useTheme();
-    const isDarkTheme = theme === "dark";
+  ({ group, user, handleDelete, availableUsers }) => {
     const [isAlertOpen, setIsAlertOpen] = useState(false);
     const [isRemoving, setIsRemoving] = useState(false);
     return (
@@ -151,8 +147,6 @@ const GroupForm = memo(
     editingGroup,
     setDialogOpen,
   }) => {
-    const { theme } = useTheme();
-    const isDarkTheme = theme === "dark";
     return (
       <form onSubmit={handleSubmit} className={``}>
         <div className={`grid gap-4 py-4 `}>
@@ -225,8 +219,6 @@ const GroupManager = () => {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingGroup, setEditingGroup] = useState(null);
   const [user] = useState(() => JSON.parse(localStorage.getItem("user")));
-  const { theme } = useTheme();
-  const isDarkTheme = theme === "dark";
   // Form state
   const [formData, setFormData] = useState({
     nom: "",
@@ -284,7 +276,7 @@ const GroupManager = () => {
     } catch (err) {
       console.error("Error fetching users:", err);
     }
-  }, [dialogOpen, editingGroup]);
+  }, [editingGroup, user?.id]);
 
   useEffect(() => {
     fetchUsers();

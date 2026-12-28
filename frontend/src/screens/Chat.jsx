@@ -15,7 +15,6 @@ import { Button } from "@/components/ui/button";
 const Chat = () => {
   const [messages, setMessages] = useState([]);
   const [message, setMessage] = useState("");
-  const [users, setUsers] = useState([]);
   const [conversation, setConversation] = useState(null);
   const [deletingMessages, setDeletingMessages] = useState(new Set());
   const messagesEndRef = useRef(null);
@@ -190,27 +189,6 @@ const Chat = () => {
     [pollForMessages]
   );
 
-  // Load users
-  useEffect(() => {
-    const fetchUsers = async () => {
-      try {
-        const response = await api.get(`/users/`);
-        const currentUserId = localStorage.getItem("user_id");
-        setUsers(
-          response.data.filter((user) =>
-            user.id && currentUserId
-              ? user.id.toString() !== currentUserId
-              : true
-          )
-        );
-      } catch (error) {
-        console.error("Error fetching users:", error);
-      }
-    };
-
-    fetchUsers();
-  }, []);
-
   // Initialize conversation
   useEffect(() => {
     const startConversation = async () => {
@@ -332,15 +310,6 @@ const Chat = () => {
       return;
     }
     
-    // More flexible comparison - handle both string and number types
-    const messageSenderId = messageToDelete.sender.id;
-    const isOwner = messageSenderId.toString() === currentUserId.toString() ||
-                   messageSenderId === currentUserId ||
-                   parseInt(messageSenderId) === parseInt(currentUserId);
-    
-
-    
-
 
     // Add to deleting set for UI feedback
     setDeletingMessages(prev => new Set(prev).add(messageId));
@@ -385,13 +354,6 @@ const Chat = () => {
       alert(`Could not delete message: ${errorMsg}`);
     }
   };
-
-  // Get the current user ID from localStorage
-  const currentUserId =
-    localStorage.getItem("user_id") ||
-    (localStorage.getItem("user")
-      ? JSON.parse(localStorage.getItem("user")).user_id
-      : null);
 
   return (
 <div className="flex flex-col sm:flex-row items-stretch justify-center min-h-screen bg-gray-100 p-2 sm:p-4">

@@ -12,6 +12,7 @@ import { Link, useNavigate } from "react-router-dom";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import axios from "axios";
+import { toast } from "sonner";
 
 export function LoginForm({ className, ...props }) {
   const navigate = useNavigate();
@@ -25,7 +26,7 @@ export function LoginForm({ className, ...props }) {
       }).join(''));
   
       return JSON.parse(jsonPayload);
-    } catch (e) {
+    } catch {
       return null;
     }
   }
@@ -64,7 +65,7 @@ export function LoginForm({ className, ...props }) {
         email: email,
       });
       return response.data.success; // or response.data.exists if you add that field
-    } catch (error) {
+    } catch {
       // If we get a 404, that means user doesn't exist
       return false;
     }
@@ -117,8 +118,6 @@ export function LoginForm({ className, ...props }) {
       localStorage.setItem("refresh_token", response.data.refresh);
       const userFromToken = parseJwt(localStorage.getItem('access_token'));
       localStorage.setItem("user", JSON.stringify(userFromToken)); 
-      const user = JSON.parse(localStorage.getItem("user"));
-
       setTimeout(() => {
         navigate("/");
       }, 2000);

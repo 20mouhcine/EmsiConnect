@@ -7,10 +7,6 @@ pipeline {
         skipDefaultCheckout(true)
     }
 
-    environment {
-        DOCKERHUB_USER = 'mouhcine884'
-    }
-
     stages {
         stage('Checkout') {
             steps {
@@ -19,31 +15,56 @@ pipeline {
             }
         }
 
-        stage('Check Docker') {
+        stage('Backend Dependencies') {
             steps {
-                sh 'docker --version'
+                dir('backend') {
+                    sh '''
+                        python -m pip install --upgrade pip
+                        python -m pip install -r requirements.txt
+                    '''
+                }
+            }
+        }
+
+        stage('Backend Mock Tests') {
+            steps {
+                dir('backend') {
+                    sh 'python manage.py test api'
+                }
+            }
+        }
+
+        stage('Frontend Quality Checks') {
+            steps {
+                dir('frontend') {
+                    sh '''
+                        npm ci
+                        npm run lint
+                        npm run build
+                    '''
+                }
             }
         }
 
         stage('Build Backend Image') {
             steps {
-                sh """
+                sh '''
                     docker build \
-                    -t ${DOCKERHUB_USER}/emsiconnect-backend:${BUILD_NUMBER} \
-                    -t ${DOCKERHUB_USER}/emsiconnect-backend:latest \
-                    ./backend
-                """
+                        -t emsiconnect-backend:${BUILD_NUMBER} \
+                        -t emsiconnect-backend:latest \
+                        ./backend
+                '''
             }
         }
 
         stage('Build Frontend Image') {
             steps {
-                sh """
+                sh '''
                     docker build \
-                    -t ${DOCKERHUB_USER}/emsiconnect-frontend:${BUILD_NUMBER} \
-                    -t ${DOCKERHUB_USER}/emsiconnect-frontend:latest \
-                    ./frontend
-                """
+                        -t emsiconnect-frontend:${BUILD_NUMBER} \
+                        -t emsiconnect-frontend:latest \
+                        ./frontend
+                '''
             }
         }
 
@@ -60,10 +81,21 @@ pipeline {
                         echo "$DH_TOKEN" | docker login \
                             -u "$DH_USER" --password-stdin
 
-                        docker push "$DH_USER/emsiconnect-backend:$BUILD_NUMBER"
-                        docker push "$DH_USER/emsiconnect-backend:latest"
+                        docker tag emsiconnect-backend:${BUILD_NUMBER} \
+                            "$DH_USER/emsiconnect-backend:${BUILD_NUMBER}"
 
-                        docker push "$DH_USER/emsiconnect-frontend:$BUILD_NUMBER"
+                        docker tag emsiconnect-backend:latest \
+                            "$DH_USER/emsiconnect-backend:latest"
+
+                        docker tag emsiconnect-frontend:${BUILD_NUMBER} \
+                            "$DH_USER/emsiconnect-frontend:${BUILD_NUMBER}"
+
+                        docker tag emsiconnect-frontend:latest \
+                            "$DH_USER/emsiconnect-frontend:latest"
+
+                        docker push "$DH_USER/emsiconnect-backend:${BUILD_NUMBER}"
+                        docker push "$DH_USER/emsiconnect-backend:latest"
+                        docker push "$DH_USER/emsiconnect-frontend:${BUILD_NUMBER}"
                         docker push "$DH_USER/emsiconnect-frontend:latest"
 
                         docker logout
@@ -75,10 +107,13 @@ pipeline {
 
     post {
         success {
-            echo 'Both EmsiConnect images were published successfully!'
+            echo 'CI successful: tests passed and Docker images published.'
         }
         failure {
-            echo 'Pipeline failed. Check the console output.'
+            echo 'CI failed. Docker images were not published.'
+        }
+        always {
+            echo 'EmsiConnect CI pipeline finished.'
         }
     }
 }

@@ -23,7 +23,7 @@ const token = localStorage.getItem("access_token");
             }
           });
           setUsers(response.data);
-        }catch (error) {
+        }catch {
           toast.error("Erreur lors du chargement des utilisateurs");
 
         }

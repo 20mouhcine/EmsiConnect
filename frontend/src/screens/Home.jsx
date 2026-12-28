@@ -6,7 +6,6 @@ import { useTheme } from "@/components/theme-provider.jsx";
 import CreatePost from "@/components/CreatePost.jsx";
 import api from "@/lib/axios";
 import { toast } from "sonner";
-import { motion  } from "framer-motion";
 
 const Home = () => {
   const [posts, setPosts] = useState([]);

@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import { UserPlus, X } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { useTheme } from '@/components/theme-provider';
 import MultiSelect from '@/components/ui/multi-select';
 import api from '@/lib/axios';
 import { toast } from 'sonner';
@@ -12,7 +11,6 @@ const AddMembersForm = ({ groupId, existingMembers = [], onMemberAdded }) => {
   const [selectedUsers, setSelectedUsers] = useState([]);
   const [isLoading, setIsLoading] = useState(false);
   const [isAdding, setIsAdding] = useState(false);
-  const { theme } = useTheme();
 
   // Get current user from localStorage
   const currentUser = JSON.parse(localStorage.getItem("user"));

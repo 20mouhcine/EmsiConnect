@@ -74,13 +74,6 @@ const PostCard = ({ post }) => {
     ? post.media
     : `http://127.0.0.1:8000${post.media}`;
   
-  const getImageUrl = (mediaPath) => {
-    if (!mediaPath) return "";
-    return mediaPath.startsWith("http")
-      ? mediaPath
-      : `http://127.0.0.1:8000${mediaPath}`;
-  };
-
   const getFileType = (url) => {
     if (!url) return null;
     const ext = url.split('.').pop().toLowerCase();

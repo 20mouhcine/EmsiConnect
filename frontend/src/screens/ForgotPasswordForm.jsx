@@ -42,7 +42,7 @@ export function ForgotPasswordForm({ className, ...props }) {
         { email: email }
       );
       return response.data.success;
-    } catch (error) {
+    } catch {
       return false;
     }
   }

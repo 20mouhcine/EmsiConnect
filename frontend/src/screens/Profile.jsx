@@ -105,7 +105,7 @@ const Profile = () => {
   const deleteUser = async () => {
     try {
 
-      const response = await api.delete(`users/${id}/delete/`);
+        await api.delete(`users/${id}/delete/`);
       setIsAlertOpen(false);
       toast.success("Utilisateur supprimé avec succes");
       navigate(-1);
