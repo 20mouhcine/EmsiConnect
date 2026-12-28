@@ -7,55 +7,75 @@ pipeline {
         skipDefaultCheckout(true)
     }
 
+    environment {
+        DOCKERHUB_USER = 'mouhcine884'
+    }
+
     stages {
         stage('Checkout') {
             steps {
                 deleteDir()
                 checkout scm
-                echo 'Source code retrieved successfully!'
             }
         }
 
         stage('Check Docker') {
             steps {
                 sh 'docker --version'
-                sh 'docker info'
             }
         }
 
         stage('Build Backend Image') {
             steps {
-                sh '''
+                sh """
                     docker build \
-                    -t emsiconnect-backend:${BUILD_NUMBER} \
-                    -t emsiconnect-backend:latest \
+                    -t ${DOCKERHUB_USER}/emsiconnect-backend:${BUILD_NUMBER} \
+                    -t ${DOCKERHUB_USER}/emsiconnect-backend:latest \
                     ./backend
-                '''
+                """
             }
         }
 
         stage('Build Frontend Image') {
             steps {
-                sh '''
+                sh """
                     docker build \
-                    -t emsiconnect-frontend:${BUILD_NUMBER} \
-                    -t emsiconnect-frontend:latest \
+                    -t ${DOCKERHUB_USER}/emsiconnect-frontend:${BUILD_NUMBER} \
+                    -t ${DOCKERHUB_USER}/emsiconnect-frontend:latest \
                     ./frontend
-                '''
+                """
             }
         }
 
-        stage('Verify Images') {
+        stage('Push Images to Docker Hub') {
             steps {
-                sh 'docker images emsiconnect-backend'
-                sh 'docker images emsiconnect-frontend'
+                withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-credentials',
+                        usernameVariable: 'DH_USER',
+                        passwordVariable: 'DH_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        echo "$DH_TOKEN" | docker login \
+                            -u "$DH_USER" --password-stdin
+
+                        docker push "$DH_USER/emsiconnect-backend:$BUILD_NUMBER"
+                        docker push "$DH_USER/emsiconnect-backend:latest"
+
+                        docker push "$DH_USER/emsiconnect-frontend:$BUILD_NUMBER"
+                        docker push "$DH_USER/emsiconnect-frontend:latest"
+
+                        docker logout
+                    '''
+                }
             }
         }
     }
 
     post {
         success {
-            echo 'EmsiConnect Docker images built successfully!'
+            echo 'Both EmsiConnect images were published successfully!'
         }
         failure {
             echo 'Pipeline failed. Check the console output.'
